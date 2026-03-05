@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FDF8F0;
+  --color-cream-dark: #F5EDE0;
+  --color-brown: #8B4513;
+  --color-brown-dark: #6B3410;
+  --color-brown-text: #2D1B0E;
+  --color-brown-muted: #8B7355;
+  --color-tan: #D4A574;
+  --color-tan-light: #E8CDB0;
+  --color-burnt: #C65D3B;
+  --color-burnt-dark: #A84D30;
+  --color-gold: #F59E0B;
+  --color-gold-light: #FCD34D;
+  --color-heart: #EF4444;
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-cream);
+  color: var(--color-brown-text);
+}
+
+/* Warm shimmer for loading skeletons */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-cream-dark) 25%, var(--color-cream) 50%, var(--color-cream-dark) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Toast animation */
+@keyframes slide-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.toast-enter {
+  animation: slide-up 0.3s ease-out;
+}
