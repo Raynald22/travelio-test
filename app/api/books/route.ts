@@ -25,26 +25,34 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ books: [] });
   }
 
-  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20`;
+  const apiKey = process.env.GOOGLE_BOOKS_API_KEY;
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=20${apiKey ? `&key=${apiKey}` : ""}`;
 
-  const response = await fetch(url);
+  try {
+    const response = await fetch(url);
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: "Failed to fetch from Google Books API" },
+        { status: 502 }
+      );
+    }
+
+    const data: GoogleBooksResponse = await response.json();
+
+    const books = (data.items ?? []).map((item) => ({
+      googleBookId: item.id,
+      title: item.volumeInfo.title ?? "Untitled",
+      authors: item.volumeInfo.authors ?? [],
+      thumbnail: item.volumeInfo.imageLinks?.thumbnail ?? null,
+      rating: item.volumeInfo.averageRating ?? null,
+    }));
+
+    return NextResponse.json({ books });
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch from Google Books API" },
       { status: 502 }
     );
   }
-
-  const data: GoogleBooksResponse = await response.json();
-
-  const books = (data.items ?? []).map((item) => ({
-    googleBookId: item.id,
-    title: item.volumeInfo.title ?? "Untitled",
-    authors: item.volumeInfo.authors ?? [],
-    thumbnail: item.volumeInfo.imageLinks?.thumbnail ?? null,
-    rating: item.volumeInfo.averageRating ?? null,
-  }));
-
-  return NextResponse.json({ books });
 }
